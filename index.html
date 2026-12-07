@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>🪪 平安卡 150題 Drag & Drop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;overflow-x:hidden}
+body{background:#E8F0FF;padding:10px;padding-bottom:20px}
+.wrap{width:100%;max-width:540px;margin:0 auto}
+.top{background:#1A5CFF;color:#fff;border-radius:18px;padding:12px;text-align:center}
+.top h1{font-size:clamp(18px,5vw,22px)}
+.top p{font-size:12px;opacity:.95;margin-top:3px;line-height:1.5}
+.bar{display:flex;gap:8px;margin:10px 0}
+.bar div{flex:1;background:#fff;border-radius:12px;padding:8px 4px;text-align:center}
+.bar b{display:block;font-size:17px;color:#1A5CFF}
+.bar span{font-size:11px;color:#888}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;border:0;border-radius:999px;padding:11px 3px;font-weight:800;font-size:12px;background:#fff;cursor:pointer}
+.tabs button.on{background:#FFD93D}
+.cat{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px}
+.cat button{flex:0 0 auto;border:0;background:#fff;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cat button.on{background:#1A5CFF;color:#fff}
+.qbox{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.qhead{display:flex;gap:8px}
+.num{flex:0 0 36px;height:36px;background:#1A5CFF;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.qt{flex:1}.qt b{font-size:15px;line-height:1.5}.qt p{font-size:11px;color:#888;margin-top:2px}
+.slot{min-height:50px;border:2px dashed #1A5CFF;border-radius:12px;margin-top:10px;display:flex;align-items:center;justify-content:center;padding:8px;background:#F0F5FF;font-weight:800;font-size:14px;text-align:center;cursor:pointer;flex-direction:column}
+.slot small{font-size:11px;color:#888;font-weight:400}
+.slot.ok{border-style:solid;border-color:#7ED957;background:#E8FFF0}
+.slot.no{border-color:#FF9999;background:#FFE8E8}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{flex:1 1 45%;min-width:140px;border:0;background:#fff;border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);line-height:1.4}
+.chip b{display:block;font-size:13px}
+.chip span{font-size:11px;color:#666}
+.chip small{font-size:10px;color:#1A5CFF}
+.chip.sel{outline:3px solid #FF8A00;background:#FFD93D}
+.chip.done{opacity:.25;pointer-events:none}
+.explain{font-size:12px;color:#555;background:#FFF8E1;border-radius:10px;padding:10px;margin-top:8px;line-height:1.6;display:none}
+.explain.show{display:block}
+.pagebtn{display:flex;gap:8px;margin:10px 0}
+.pagebtn button{flex:1;border:0;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;background:#fff}
+.pagebtn button.on{background:#1A5CFF;color:#fff}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button{flex:1;border:0;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
+.reset{background:#EEE}.check{background:#1A5CFF;color:#fff}
+.result{background:#fff;border-radius:16px;padding:16px;text-align:center;display:none}
+.result.show{display:block}
+.mini{font-size:11px;color:#999;text-align:center;margin:8px 0;line-height:1.5}
+.learn{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.learn h3{font-size:15px}.learn p{font-size:12px;color:#666;line-height:1.6;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1>🪪 平安卡 · 150題</h1><p>建造業強制性基本安全訓練 · 承建商題目範圍<br>150 題 · 答案都有粵語讀音 · Drag & Drop</p></div>
+<div class="bar"><div><span>📚 總題數</span><b>150 題</b></div><div><span>✅ 已答</span><b id="answered">0 / 150</b></div><div><span>⭐ 分數</span><b id="score">0 分</b></div></div>
+<div class="tabs"><button id="tb1" class="on" onclick="showTab(1)">🎮 練習</button><button id="tb2" onclick="showTab(2)">📚 溫習</button></div>
+<div id="tab1">
+<div class="cat" id="cats"></div>
+<p class="mini">👆 玩法：㩒一張答案卡 → 再㩒題目空位 / 直接拖過去<br>🔊 題目同答案㩒一下，都會用粵語讀出嚟</p>
+<div id="qs"></div>
+<div class="pagebtn" id="pages"></div>
+<div class="btns"><button class="reset" onclick="resetGame()">🔄 重新開始</button><button class="check" onclick="finishGame()">✅ 睇總分</button></div>
+<div class="result" id="result1"></div>
+</div>
+<div id="tab2" style="display:none"><div id="learnBox"></div></div>
+</div>
+<script>
+// 格式: [題目, 正確答案, 錯1, 錯2, 類別, 題目粵語拼音, 答案粵語拼音, 解釋]
+var DATA=[
+["急救箱應存放咩?","勞工處急救指南 + 法例物品","一般內服藥物","個人清潔用品","急救","gap1 gau3 soeng1","lou4 gung1 cyu3 gap1 gau3 zi2 naam4","只放法例物品，唔放私家藥。死亡/重傷24小時通知勞工處，>3日喪失工作能力14日內書面報告。"],
+["死亡或重傷幾耐內要通知勞工處?","24小時內","7日內","30日內","急救","sei2 mong4","ji6 sap6 sei3 siu2 si4 noi6","死亡/重傷24小時內通知，>3日喪失工作能力14日內書面報告。"],
+["喪失工作能力超過幾多日要書面報告?","超過3日，14日內報告","超過1日，1日內","超過30日，30日內","急救","song3 sat1 gung1 zok3","ciu1 gwo3 saam1 jat6",">3日要14日內書面報告。"],
+["有人暈低點做?","保持冷靜，叫救護車，唔亂搬","即刻拖佢走","餵佢食藥","急救","wan4 dai2","giu3 gau3 wu6 ce1","唔好亂搬，尤其骨折/頸傷。先叫人+叫白車。"],
+["急救箱邊個負責檢查?","合資格人士 / 主管定期檢查","任何人都可以唔理","工人自己帶返屋企","急救","gap1 gau3 soeng1","hap6 zi1 gaak3 jan4","要定期檢查，確保物品齊全未過期。"],
+["燒傷點處理?","用清水沖洗，蓋上清潔敷料","搽豉油","搽牙膏","急救","siu1 soeng1","cung1 seoi2","燒傷用清水沖，唔好搽豉油牙膏，會感染。"],
+["流血點止血?","用清潔敷料直接壓住傷口","用污糟布抹","任由佢流","急救","lau4 hyut3","zik6 zip3 aat3 zyu6","直接壓住止血，抬高傷肢。"],
+["觸電傷者點處理?","先切斷電源，再救人","直接用手拉佢","用水潑佢","急救","zuk1 din6","cit3 dyun6 din6 jyun4","先斷電，唔好直接用手拉，會一齊觸電。"],
+["骨折點處理?","固定傷肢，唔好亂郁","用力拉直佢","叫佢繼續做嘢","急救","gwat1 zit3","gu3 ding6 soeng1 zi1","固定唔好郁，盡快送院。"],
+["中暑初期症狀?","頭暈、大汗、疲倦、口渴","肚餓想食飯","精神特別好","中暑","zung3 syu2","tau4 wan4 daai6 hon6","頭暈大汗攰口渴=中暑初期，即去陰涼休息飲水。"],
+["預防中暑要做咩?","清涼飲用水+定時休息+遮陽","不停做唔休息","飲好熱嘅水","中暑","jyu6 fong4 zung3 syu2","cing1 loeng4 jam2 jung6 seoi2","水+休息+遮蔭+減少體力消耗。"],
+["掛8號風球點做?","停止戶外工作","繼續開工","去天台睇風","中暑","baat3 hou6 fung1 kau4","ting4 zi2 wui6 ngoi6 gung1 zok3","8號風/紅雨/黑雨要停戶外工作。"],
+["紅色暴雨警告點做?","停止相關戶外工作","照常工作","去水渠玩","中暑","hung4 jyu5","ting4 zi2 gung1 zok3","紅雨/黑雨停戶外工作。"],
+["酷熱警告下點安排?","增加休息時間，提供水","減少飲水","著厚衫","中暑","kuk6 jit6","zang1 gaa1 jau1 sik1 si4 gaan3","酷熱要多休息、多飲水、遮蔭。"],
+["中暑嚴重點做?","即刻送院 / 叫白車","叫佢瞓陣就得","俾佢飲酒","中暑","zung3 syu2 jim4 zung6","gin1 gok3 sung3 jyun2","嚴重中暑要即送院，唔好拖。"],
+["入沙井前要申請咩?","承建商工作許可證","口頭通知","唔使申請","密閉空間","saa1 zeng2","gung1 zok3 heoi2 ho2 zing3","一定要許可證+評估+空氣測試+通風。"],
+["密閉空間空氣要測咩?","氧氣+毒氣+易燃氣體","只測溫度","唔使測","密閉空間","hung1 hei3","joeng6 hei3 duk6 hei3","測氧氣、毒氣、易燃氣體三樣。"],
+["入密閉空間邊個喺出面睇住?","指定監工 / 睇守人員在外守候","冇人睇住","自己一個入去","密閉空間","mat6 bai3","zi2 ding6 gam1 gung1","出面一定要有人睇住，有事即救。"],
+["密閉空間氧氣不足會點?","會缺氧暈倒甚至死亡","會精神啲","冇影響","密閉空間","kyut3 joeng6","kyut3 joeng6 wan4 dou2","缺氧會暈倒死亡，唔好冒險。"],
+["密閉空間要點通風?","用機械通風，確保空氣流通","唔使通風","用口吹氣","密閉空間","tung1 fung1","gei1 haai6 tung1 fung1","要用機械通風，唔好靠自然風。"],
+["密閉空間工作前要邊個評估?","合資格人士評估","任何工人","唔使評估","密閉空間","ping4 gu1","hap6 zi1 gaak3 jan4 ping4 gu1","要合資格人士評估風險。"],
+["水缸屬於咩?","密閉空間","開放空間","休息區","密閉空間","seoi2 gong1","mat6 bai3 hung1 gaan1","水缸、沙井、沉箱都係密閉空間。"],
+["沉箱屬於咩?","密閉空間","普通地盤","辦公室","密閉空間","cam4 soeng1","mat6 bai3 hung1 gaan1","沉箱都係密閉空間。"],
+["入密閉空間要帶咩?","呼吸器 / 安全裝備","唔帶嘢","只帶電話","密閉空間","mat6 bai3","fu1 kap1 hei3","要帶呼吸器、安全帶等裝備。"],
+["發現有人喺密閉空間暈低點做?","唔好自己入去救，即叫救援","即刻衝入去","唔理佢","密閉空間","kau3 wun6","m4 hou2 zi6 gei2 jap6 heoi3 gau3","唔好自己入去，會一齊死，要叫專業救援。"],
+["檢修電力前要做咩?","切斷電源、上鎖、掛警告牌","直接整","用濕手整","電力","din6 lik6","cit3 dyun6 din6 jyun4 soeng2 so2","切斷+上鎖+掛牌，三步缺一不可。"],
+["邊樣唔可以防觸電?","電線帶電部分外露","用絕緣工具","切斷電源","電力","zuk1 din6","din6 sin3 oi6 lou6","電線外露一定觸電。"],
+["落雨可唔可以燒焊?","唔可以","可以","落大雨先可以","電力","lok6 jyu5","m4 ho2 ji5","落雨唔好燒焊，會觸電。"],
+["電線拖過通道點做?","架高固定，唔好俾人踩","任由喺地下","用濕布蓋住","電力","din6 sin3","gaa3 gou1 gu3 ding6","架高收好，唔好踩、唔好掂水。"],
+["臨時電力裝置邊個裝?","合資格電工","任何工人","判頭自己","電力","lam4 si4 din6 lik6","hap6 zi1 gaak3 din6 gung1","臨時電要合資格電工裝。"],
+["電掣跳咗點做?","通知電工檢查，唔好自己復位","自己不斷撳","用水淋","電力","din6 zai3","tung1 zi1 din6 gung1","跳掣要搵電工，唔好自己亂撳。"],
+["用電工具前要檢查咩?","電線有冇破損，插頭有冇鬆","唔使檢查","睇下靚唔靚","電力","din6 gung1 geoi6","din6 sin3 po3 syun2","檢查電線破損、插頭。"],
+["漏電斷路器作用?","漏電時自動切斷電源","令電費平啲","裝飾","電力","lau6 din6","zi6 dung6 cit3 dyun6","漏電斷路器會自動斷電保命。"],
+["濕手可唔可以掂電掣?","唔可以","可以","濕少少得","電力","sap1 sau2","m4 ho2 ji5","濕手掂電掣會觸電。"],
+["電線著火用咩滅火?","乾粉 / 二氧化碳滅火筒，唔用水","用水潑","用口吹","電力","din6 sin3 zoek3 fo2","gon1 fan2 mit6 fo2 tung2","電火唔可以用水，會觸電。"],
+["升降台負重點?","唔可超過安全操作負荷","可以超載少少","超載冇所謂","高空","sing1 gong3 toi4","m4 ho2 ciu1 zoi3","超載會反枱。"],
+["升降台可唔可以自行改裝?","唔可以","可以","加高少少得","高空","goi2 zong1","m4 ho2 ji5","唔可以改裝。"],
+["離地幾多米要用穩固工作台?","超過2米","超過10米","任何高度都唔使","高空","lei4 dei6","ciu1 gwo3 loeng5 mai5"," >2米要用穩固工作台。"],
+["梯只供咩用?","上下使用，唔係工作台","當工作台長期企","當櫈坐","高空","tai1","soeng5 haa6 si2 jung6","梯只供上下。"],
+["梯頂部要伸出牆身幾多?","約1米","約10厘米","唔使伸出","高空","tai1 deng2","joek3 jat1 mai5","伸出約1米。"],
+["梯斜度比例?","約1:4","約1:1","越直越好","高空","tai1 ce3 dou6","jat1 bei3 sei3","斜度1:4。"],
+["棚架配件可唔可以亂拆?","唔可以","可以","拆少少得","高空","paang4 gaa3","m4 ho2 ji5 caak3","棚架配件唔拆得。"],
+["高空工作要扣咩?","安全帶扣穩固錨固點","扣喺衫度","唔使扣","高空","gou1 hung1","on1 cyun4 daai3","扣穩固錨固點。"],
+["安全帶扣喺邊唔啱?","扣喺會郁嘅棚架橫杆","扣喺穩固錨固點","扣喺鋼結構","高空","on1 cyun4 daai3","kau3 zai6 wui6 juk1","唔好扣喺會郁嘅嘢。"],
+["高空擲物點做?","唔可以，應用吊運","可以掉落去","掉落去冇人就得","高空","zaak3 mat6","m4 ho2 ji5 zaak3","高空唔好擲物，要吊運。"],
+["工作台邊緣要裝咩?","護欄 / 踢腳板","唔使裝","裝飾品","高空","gung1 zok3 toi4","wu6 laan4","要有護欄+踢腳板防跌。"],
+["臨邊工作要做咩?","裝護欄或扣安全帶","唔使理","企出啲睇風景","高空","lam4 bin1","zong1 wu6 laan4","臨邊要護欄/安全帶。"],
+["安全帽唔可以用咩修補?","黏合劑 / 膠水","換新","按指示保養","PPE","on1 cyun4 mou2","nim4 hap6 zai1","唔可以用膠水痴。"],
+["安全帽幾耐檢查一次?","每日使用前檢查","一年一次","唔使檢查","PPE","on1 cyun4 mou2","mui5 jat6 gim2 caa4","每日用前檢查。"],
+["安全鞋作用?","防壓傷、防穿刺、防滑","著嚟靚","跑得快啲","PPE","on1 cyun4 haai4","fong4 aat3 soeng1","防壓、防穿刺、防滑。"],
+["護眼罩幾時用?","打石、燒焊、鑽孔時","瞓覺時","食飯時","PPE","wu6 ngaan5 zaau3","daa2 sek6 siu1 hon6","打石燒焊鑽孔要用護眼罩。"],
+["防塵口罩作用?","防吸入粉塵","防肚餓","扮型","PPE","fong4 can4 hau2 zaau3","fong4 kap1 jap6 fan2 can4","防吸入粉塵，防塵肺。"],
+["反光衣作用?","等司機 / 其他人睇到你","保暖","扮靚","PPE","faan2 gwong1 ji1","dung2 si1 gei1 tai2 dou2","反光衣等別人睇到你。"],
+["耳塞 / 耳罩幾時用?","噪音大時","安靜時","瞓覺時","PPE","ji5 sak1","zou6 jam1 daai6","噪音大要用耳塞耳罩。"],
+["手套點揀?","按工作揀合適手套","一律用布手套","唔使戴","PPE","sau2 tou3","on3 gung1 zok3 gaan2","按工作揀手套，唔好亂用。"],
+["安全帶幾耐檢查一次?","每次使用前檢查","一年一次","壞咗先檢查","PPE","on1 cyun4 daai3","mui5 ci3 si2 jung6 cin4 gim2 caa4","每次用前檢查。"],
+["氧氣瓶顏色?","綠色","黑色","白色","防火","joeng6 hei3 ping4","luk6 sik1","氧氣瓶綠色。"],
+["乙炔瓶顏色?","啡紅色","綠色","黃色","防火","jyut3 jyun1 ping4","fe1 hung4 sik1","乙炔瓶啡紅色。"],
+["氣瓶點擺?","直立擺放，分開存放","打橫放黐埋","放密閉房","防火","hei3 ping4","zik6 lap6 baai2 fong3","直立分開擺。"],
+["滅火筒使用步驟?","拔銷、對準火源、壓掣","直接掉過去","用水潑","防火","mit6 fo2 tung2","bat6 siu1 deoi3 zeon2 fo2 jyun4","拔銷對準壓掣。"],
+["燒焊前要做咩?","清走易燃物，準備滅火筒","直接燒","唔使理","防火","siu1 hon6","cing1 zau2 ji6 jin4 mat6","清易燃物+備滅火筒。"],
+["易燃物附近可唔可以吸煙?","唔可以","可以","吸少少得","防火","ji6 jin4 mat6","m4 ho2 ji5 kap1 jin1","易燃物附近唔好食煙。"],
+["地盤吸煙要去邊?","指定吸煙區","邊行邊食","易燃物隔離","防火","kap1 jin1","zi2 ding6 kap1 jin1 keoi1","只去指定吸煙區。"],
+["油漆 / 天拿水屬於咩?","易燃化學品","食物","飲用水","化學品","jau4 cat1","ji6 jin4 faa3 hok6 ban2","油漆天拿水易燃。"],
+["英泥含咩會敏感?","鉻鹽","食鹽","糖","化學品","jing1 nai4","gok3 jim4","英泥有鉻鹽會敏感。"],
+["化學品漏出點做?","通知主管，唔好用手掂","用手抹","聞下係咩","化學品","faa3 hok6 ban2 lau6 ceot1","tung1 zi1 zyu2 gun2","通知主管，唔好掂唔好聞。"],
+["化學品標籤要睇咩?","危險性、處理方法","價錢","生產日期","化學品","faa3 hok6 ban2","ngai4 him2 sing3","睇危險性同處理方法。"],
+["使用化學品要戴咩?","合適手套、口罩、護眼罩","唔使戴","只戴帽","化學品","faa3 hok6 ban2","hap6 sik1 sau2 tou3","戴手套口罩護眼罩。"],
+["天拿水點存放?","陰涼通風，遠離火源","放喺火爐隔離","放喺太陽底","化學品","tin1 naa4 seoi2","jam1 loeng4 tung1 fung1","陰涼通風遠離火源。"],
+["石棉塵有咩害?","引致肺病 / 癌症","冇害","補肺","化學品","sek6 min4","jan5 zi3 fai3 beng6","石棉塵會引致肺病癌症。"],
+["粉塵點防?","戴防塵口罩 + 灑水降塵","唔戴口罩","用口吹走","化學品","fan2 can4","daai3 fong4 can4 hau2 zaau3","戴口罩+灑水。"],
+["平安卡有效期?","3年","1年","永久","證書","ping4 on1 kaa1","saam1 nin4","平安卡3年。"],
+["平安卡過期 ≤3個月點做?","讀重溫課程續期","重讀全科","自動續期","證書","gwo3 kei4","cung4 wan1 fo3 cing4","≤3個月讀重溫。"],
+["平安卡過期 >3個月點做?","重讀完整課程","讀重溫","自動續期","證書","gwo3 kei4","cung4 duk6 jyun4 zing2 fo3 cing4",">3個月重讀全科。"],
+["平安卡要點攜帶?","隨身攜帶，按要求出示","放屋企","借俾人","證書","ping4 on1 kaa1","ceoi4 san1 haai4 daai3","隨身帶，要出示。"],
+["可唔可以用假工作證明?","唔可以","可以","少少假得","證書","gaa2 gung1 zok3 zing3 ming4","m4 ho2 ji5","唔可以用假證明。"],
+["平安卡可唔可以借俾人?","唔可以","可以","借一日得","證書","ze3 kaa1","m4 ho2 ji5","唔好借卡。"],
+["入地盤要帶咩?","平安卡 + 安全帽 + 安全鞋","唔帶嘢","只帶電話","證書","jap6 dei6 pun4","ping4 on1 kaa1 on1 cyun4 mou2","要帶平安卡+安全帽+安全鞋。"],
+["吊運重物時下面可唔可以企人?","唔可以，要封鎖範圍","可以","企一陣得","起重","diu3 wan6","m4 ho2 ji5 kei5 jan4","吊運下面唔好企人。"],
+["吊運前要檢查咩?","鋼索、吊鈎、制動","唔使檢查","睇下天氣","起重","diu3 wan6","gong3 sok3 diu3 ngau1","檢查鋼索吊鈎制動。"],
+["訊號員作用?","指揮吊運，確保安全","吹水","唔使要","起重","seon3 hou6 jyun4","zi2 fai1 diu3 wan6","訊號員指揮吊運。"],
+["起重機超載會點?","會翻側 / 斷索","冇事","會快啲","起重","ciu1 zoi3","wui6 faan1 zak1","超載會翻側。"],
+["吊物要點綁?","綁穩，試吊，唔好歪","求其綁","唔綁","起重","diu3 mat6","bong2 wan2","綁穩試吊。"],
+["起重機附近有高壓電線點做?","保持安全距離，通知主管","照做","掂到都唔怕","起重","gou1 aat3 din6 sin3","bou2 ci4 on1 cyun4 keoi5 lei4","保持安全距離。"],
+["挖掘前要做咩?","查詢地下管道圖則","直接挖","唔使查","挖掘","waat3 gwat6","caa4 seon3 dei6 haa6 gun2 dou6","挖前查地下管道。"],
+["深坑挖掘要做咩?","做支撐，防塌方","唔使支撐","挖快啲","挖掘","sam1 haang1","zou6 zi1 caang3","深坑要支撐防塌。"],
+["挖掘時發現唔明管道點做?","即停工，通知主管","繼續挖","用手挖","挖掘","waat3 gwat6","zik1 ting4 gung1","停工通知主管。"],
+["坑邊可唔可以堆重物?","唔可以，會壓塌","可以","堆少少得","挖掘","haang1 bin1","m4 ho2 ji5 deoi3 cung5 mat6","坑邊唔好堆重物。"],
+["挖掘後坑邊要做咩?","裝護欄 / 警告牌","唔使理","遮住就得","挖掘","waat3 gwat6","zong1 wu6 laan4","裝護欄警告牌。"],
+["拆卸前要做咩?","評估結構，制定拆卸方案","直接拆","由上拆到下唔使諗","拆卸","caak3 se3","ping4 gu1 git3 kau3","評估+制定方案。"],
+["拆卸順序係?","由上而下，逐層拆","由下而上","隨便拆","拆卸","caak3 se3 seon6 zeoi6","jau4 soeng5 ji4 haa6","由上而下逐層拆。"],
+["拆卸時要封咩?","封鎖危險範圍，唔俾人入","唔使封","封少少得","拆卸","caak3 se3","fung1 so2 ngai4 him2 faan6 wai4","封鎖危險範圍。"],
+["拆卸有石棉點做?","由持牌承辦商處理","自己拆","唔理佢","拆卸","caak3 se3 sek6 min4","ci4 paai4 sing4 baan6 soeng1","石棉要持牌承辦商處理。"],
+["模板拆卸前要咩?","確認混凝土夠硬 + 主管批准","即刻拆","唔使批准","模板","mou4 baan2","kok3 jing6 wan6 ning6 jing6 gau3 ngaang6","確認夠硬+批准。"],
+["模板支撐可唔可以亂拆?","唔可以","可以","拆少少得","模板","mou4 baan2 zi1 caang3","m4 ho2 ji5 caak3","唔可以亂拆。"],
+["工作台超載會點?","會塌","冇事","會穩啲","模板","ciu1 zoi3","wui6 taap3","超載會塌。"],
+["地盤通道要保持咩?","暢通，唔好堆雜物","堆滿雜物","任由阻塞","工地秩序","tung1 dou6","coeng3 tung1","通道要暢通。"],
+["地盤垃圾點處理?","分類收集，定時清理","亂掉","掉落街","工地秩序","laap6 sap3","fan1 leoi6 sau1 zaap6","分類收集定時清理。"],
+["地盤電線點收?","架高 / 收好，唔阻通道","任由喺地下","用紙箱蓋住","工地秩序","din6 sin3","gaa3 gou1 sau1 hou2","架高收好唔阻通道。"],
+["地盤夜晚要開咩?","足夠照明","唔開燈","開少少","工地秩序","je5 maan5","zuk1 gau3 ziu3 ming4","夜晚要足夠照明。"],
+["工地噪音點防?","戴耳塞，隔音，控制時間","唔戴嘢","大聲嗌","噪音","zou6 jam1","daai3 ji5 sak1","戴耳塞隔音控時間。"],
+["噪音幾多分貝要戴耳塞?","85分貝以上","30分貝","任何噪音","噪音","zou6 jam1","baat3 sap6 ng5 fan1 bui6","85分貝以上要戴。"],
+["塵肺點預防?","戴防塵口罩，灑水，通風","唔戴口罩","吸多啲","塵肺","can4 fai3","daai3 fong4 can4 hau2 zaau3","戴口罩灑水通風。"],
+["燒焊火花點防?","用防火屏，清走易燃物","唔理佢","用水潑人","燒焊","siu1 hon6 fo2 faa1","jung6 fong4 fo2 ping4","防火屏+清易燃物。"],
+["燒焊要戴咩?","燒焊面罩 + 手套 + 護目","唔戴嘢","只戴帽","燒焊","siu1 hon6","siu1 hon6 min6 zaau3","戴面罩手套護目。"],
+["燒焊氣瓶漏氣點做?","即關閥，通知主管，唔好用火試","用火試下","唔理佢","燒焊","hei3 ping4 lau6 hei3","zik1 gwaan1 fat6","即關閥通知主管。"],
+["高空工作前要檢查咩?","天氣、安全帶、工作台","唔使檢查","睇下電話","高空","gou1 hung1","tin1 hei3 on1 cyun4 daai3","檢查天氣安全帶工作台。"],
+["打風前要做咩?","加固棚架，收好雜物","唔理佢","去天台","高空","daa2 fung1","gaa1 gu3 paang4 gaa3","加固棚架收雜物。"],
+["雷暴時可唔可以高空工作?","唔可以","可以","雷細先可以","高空","leoi4 bou6","m4 ho2 ji5","雷暴唔好高空工作。"],
+["工友打架點做?","即刻制止，通知主管","一齊打","唔理佢","法例","daa2 gaa3","zik1 gok3 zai3 zi2","制止通知主管。"],
+["地盤飲酒可唔可以?","唔可以","可以","飲少少得","法例","jam2 zau2","m4 ho2 ji5","地盤唔好飲酒。"],
+["地盤吸毒可唔可以?","唔可以，犯法","可以","少少得","法例","kap1 duk6","m4 ho2 ji5 faan6 faat3","吸毒犯法。"],
+["發現有人冇戴安全帽點做?","即提醒佢，通知主管","唔理佢","一齊唔戴","法例","mou2 daai3 on1 cyun4 mou2","zik1 tai4 sing2 keoi5","提醒通知主管。"],
+["工人有權做咩?","拒絕不安全工作","一定要做危險工作","唔可以出聲","法例","gung1 jan4 kyun4","keoi5 zyut6 bat1 on1 cyun4 gung1 zok3","工人有權拒絕不安全工作。"],
+["承建商責任係咩?","提供安全工作環境 + 培訓","乜都唔使做","只收錢","法例","sing4 gin3 soeng1","tai4 gung1 on1 cyun4 gung1 zok3 waan4 ging2","承建商要提供安全環境+培訓。"],
+["工人責任係咩?","遵守安全規則，正確用PPE","唔使理","隨便做","法例","gung1 jan4 zaak3 jam6","zeon1 sau2 on1 cyun4 kwai1 zak1","工人要遵守規則正確用PPE。"],
+["安全主任作用?","監察安全，提出改善","坐喺度","唔使要","法例","on1 cyun4 zyu2 jam6","gaam1 caat3 on1 cyun4","監察安全提出改善。"],
+["意外報告要幾耐交?","按法例時間交，唔好拖","唔使交","一年後交","法例","ji3 ngoi6 bou3 gou3","on3 faat3 lai6 si4 gaan3 gaau1","按法例時間交。"],
+["虛報意外會點?","犯法，會被檢控","冇事","獎勵","法例","heoi1 bou3","faan6 faat3","虛報犯法會被檢控。"],
+["地盤車速限制?","按地盤規定慢駛","越快越好","唔使理","法例","dei6 pun4 ce1 sok1","on3 dei6 pun4 kwai1 ding6 maan6 sai2","按地盤規定慢駛。"],
+["地盤行人通道要做咩?","與車道分開，有標誌","同車一齊行","冇通道","法例","haang4 jan4 tung1 dou6","jyu5 ce1 dou6 fan1 hoi1","人車分開有標誌。"],
+["吊運時訊號要點?","用統一訊號，訊號員指揮","亂嗌","唔使訊號","起重","seon3 hou6","tung2 jat1 seon3 hou6","用統一訊號。"],
+["鋼索有斷絲點做?","即停用，通知主管更換","繼續用","用膠紙痴","起重","gong3 sok3","zik1 ting4 jung6","斷絲即停用更換。"],
+["吊鈎有裂紋點做?","即停用更換","繼續用","用鐵線綁","起重","diu3 ngau1","zik1 ting4 jung6 gang1 wun6","裂紋即停用更換。"],
+["起重機操作員要咩?","持牌 + 受訓","任何人","唔使牌","起重","hei2 zung6 gei1","ci4 paai4 sau6 fan3","要持牌受訓。"],
+["臨時支撐點做?","按設計圖做，唔好亂拆","求其做","唔使支撐","模板","lam4 si4 zi1 caang3","on3 cit3 gai3 tou4 zou6","按設計圖做。"],
+["混凝土未乾可唔可以拆模?","唔可以","可以","拆少少得","模板","wan6 ning6 tou2","m4 ho2 ji5 caak3 mou4","未乾唔拆模。"],
+["工作台要幾耐檢查一次?","每次使用前 + 定期檢查","一年一次","唔使檢查","高空","gung1 zok3 toi4","mui5 ci3 si2 jung6 cin4 gim2 caa4","每次用前+定期檢查。"],
+["梯腳要做咩?","放穩，防滑，有人扶住","放喺滑嘅地方","唔使理","高空","tai1 goek3","fong3 wan2 fong4 waat6","放穩防滑有人扶。"],
+["梯上面可唔可以兩個人企?","唔可以，一次一個","可以","企兩個快啲","高空","tai1","m4 ho2 ji5 loeng5 go3 jan4 kei5","一次一個。"],
+["電焊面罩作用?","防強光傷眼","扮型","防雨","燒焊","din6 hon6 min6 zaau3","fong4 koeng4 gwong1 soeng1 ngaan5","防強光傷眼。"],
+["氣瓶閥門漏氣點聞?","唔好聞，用肥皂水試","用鼻聞","用火試","燒焊","hei3 ping4","m4 hou2 man4","唔好聞，用肥皂水試。"],
+["化學品入眼點做?","即用清水沖15分鐘，送院","用手捽","唔理佢","化學品","faa3 hok6 ban2 jap6 ngaan5","zik1 jung6 cing1 seoi2 cung1","即沖水15分鐘送院。"],
+["皮膚掂到化學品點做?","即用水沖，脫去污染衣物","唔理佢","搽香水","化學品","pei4 fu1 dim2 dou2","zik1 jung6 seoi2 cung1","即沖水脫衣。"],
+["密閉空間救援要咩?","專業救援隊 + 呼吸器","自己入去","叫隔離幫手入去","密閉空間","kau3 wun6","zyun1 jip6 kau3 wun6 deoi6","要專業救援隊。"]
+];
+var curCat='全部', curPage=0, selected=null, score=0, answered={};
+function sayYue(t){ try{ window.speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang='yue-Hant-HK'; u.rate=0.8; window.speechSynthesis.speak(u); }catch(e){} }
+function catsList(){ var s={}; for(var i=0;i<DATA.length;i++) s[DATA[i][4]]=1; return ['全部'].concat(Object.keys(s)); }
+function renderCats(){
+  var cats=catsList(); var h='';
+  for(var i=0;i<cats.length;i++) h+='<button class="'+(cats[i]===curCat?'on':'')+'" onclick="setCat(\''+cats[i]+'\')">'+cats[i]+'</button>';
+  document.getElementById('cats').innerHTML=h;
+}
+function setCat(c){ curCat=c; curPage=0; renderCats(); renderQs(); }
+function filtered(){ if(curCat==='全部') return DATA; var r=[]; for(var i=0;i<DATA.length;i++) if(DATA[i][4]===curCat) r.push(DATA[i]); return r; }
+function renderQs(){
+  var list=filtered();
+  var totalPages=Math.ceil(list.length/10);
+  var start=curPage*10, end=Math.min(start+10,list.length);
+  var h='';
+  for(var i=start;i<end;i++){
+    var q=list[i]; var idx=DATA.indexOf(q);
+    var opts=[q[1],q[2],q[3]];
+    var shuffled=opts.slice();
+    for(var s=shuffled.length-1;s>0;s--){ var j=Math.floor(Math.random()*(s+1)); var t=shuffled[s]; shuffled[s]=shuffled[j]; shuffled[j]=t; }
+    h+='<div class="qbox"><div class="qhead"><div class="num">'+(idx+1)+'</div><div class="qt"><b onclick="sayYue(\''+q[0].replace(/'/g,"\\'")+'\')">'+q[0]+' 🔊</b><p>['+q[4]+'] · '+q[5]+' · 㩒題目聽粵語</p></div></div>';
+    h+='<div class="slot" id="slot-'+idx+'" onclick="tapSlot('+idx+')">👆 拉 / 㩒答案卡嚟呢度</div>';
+    h+='<div class="pool">';
+    for(var k=0;k<shuffled.length;k++){
+      var isRight=shuffled[k]===q[1];
+      var aJyut=isRight?q[6]:'';
+      h+='<button class="chip" data-q="'+idx+'" data-right="'+(isRight?'1':'0')+'" onclick="tapChip(this)"><b>'+shuffled[k]+'</b><span>㩒我 → 再㩒空位</span>'+(isRight?'<small>🔊 '+aJyut+'</small>':'<small>🔊 㩒我聽粵語</small>')+'</button>';
+    }
+    h+='</div><div class="explain" id="exp-'+idx+'"><b>💡 解釋：</b>'+q[7]+'</div></div>';
+  }
+  document.getElementById('qs').innerHTML=h;
+  var ph='';
+  for(var p=0;p<totalPages;p++) ph+='<button class="'+(p===curPage?'on':'')+'" onclick="goPage('+p+')">第 '+(p+1)+' 頁</button>';
+  document.getElementById('pages').innerHTML=ph;
+}
+function goPage(p){ curPage=p; renderQs(); window.scrollTo(0,0); }
+function tapChip(el){
+  if(el.className.indexOf('done')>=0) return;
+  selected=el;
+  var chips=document.querySelectorAll('.chip');
+  for(var i=0;i<chips.length;i++) chips[i].className=chips[i].className.replace(' sel','');
+  el.className+=' sel';
+  // 㩒答案卡都會讀粵語答案
+  var q=DATA[parseInt(el.getAttribute('data-q'))];
+  if(el.getAttribute('data-right')==='1') sayYue(q[1]); else sayYue(el.querySelector('b').textContent);
+}
+function tapSlot(idx){ if(!selected) return; placeChip(selected,idx); }
+function placeChip(chip,idx){
+  var slot=document.getElementById('slot-'+idx);
+  if(slot.className.indexOf('ok')>=0) return;
+  var isRight=chip.getAttribute('data-right')==='1';
+  var q=DATA[idx];
+  if(isRight){
+    slot.innerHTML=chip.querySelector('b').textContent+'<small>✅ 啱晒！['+q[6]+'] · 㩒我再聽一次</small>';
+    slot.onclick=function(){ sayYue(q[1]); };
+    slot.className='slot ok';
+    chip.className+=' done';
+    if(!answered[idx]){ score+=1; answered[idx]=1; }
+    document.getElementById('score').textContent=score+' 分';
+    document.getElementById('answered').textContent=Object.keys(answered).length+' / 150';
+    document.getElementById('exp-'+idx).className='explain show';
+    selected=null; sayYue(q[1]);
+  }else{
+    slot.className='slot no'; slot.textContent='❌ 唔啱，再試下！';
+    setTimeout(function(){ if(slot.className.indexOf('ok')<0){ slot.className='slot'; slot.textContent='👆 拉 / 㩒答案卡嚟呢度'; } },900);
+  }
+}
+function resetGame(){ score=0; answered={}; selected=null; curPage=0; document.getElementById('score').textContent='0 分'; document.getElementById('answered').textContent='0 / 150'; document.getElementById('result1').className='result'; renderQs(); }
+function finishGame(){
+  var r=document.getElementById('result1'); var total=Object.keys(answered).length;
+  r.className='result show';
+  r.innerHTML='<div style="font-size:48px">🏆</div><h2>你答啱咗 '+total+' / 150 題</h2><p style="font-size:13px;color:#666;margin-top:6px">練習分數：'+total+' 分（練習模式每題 1 分，考試模式每題 5 分）<br>要合格要識晒 60% 以上，即係 90 題以上。<br>錯嘅題目碌返上去睇解釋，記住粵語讀音！</p><button onclick="resetGame()" style="margin-top:10px;border:0;background:#1A5CFF;color:#fff;border-radius:999px;padding:11px 20px;font-weight:800">再嚟過</button>';
+  window.scrollTo(0,0);
+}
+function showTab(n){
+  document.getElementById('tab1').style.display=(n===1?'block':'none');
+  document.getElementById('tab2').style.display=(n===2?'block':'none');
+  document.getElementById('tb1').className=(n===1?'on':'');
+  document.getElementById('tb2').className=(n===2?'on':'');
+  if(n===2) renderLearn();
+}
+function renderLearn(){
+  var items=[
+  ['🧤 PPE','安全帽唔可以用膠水痴。安全帶扣穩固點。護眼罩、防塵口罩、安全鞋、反光衣、耳塞每日檢查。'],
+  ['🚑 急救','死亡/重傷24小時通知，>3日喪失工作能力14日內書面報告。急救箱只放法例物品。'],
+  ['🕳️ 密閉空間','許可證+評估+空氣測試（氧氣/毒氣/易燃氣體）+通風+有人睇住。唔好自己入去救人。'],
+  ['⚡ 電力','切斷+上鎖+掛牌。電線唔外露、唔踩、唔掂水。落雨唔燒焊。電火唔用水滅。'],
+  ['🏗️ 高空/棚架','>2米穩固工作台。梯只供上下，伸出1米，斜度1:4。升降台唔超載唔改裝。'],
+  ['🌡️ 中暑','水+休息+遮蔭。頭暈大汗攰口渴=中暑初期。8號風/紅雨/黑雨停戶外。'],
+  ['🔥 防火/化學品','氧氣綠，乙炔啡紅，直立分開。英泥鉻鹽會敏感。化學品唔掂唔聞。'],
+  ['🏗️ 起重/挖掘/拆卸','吊運下面唔企人。挖掘前查地下管道，深坑要支撐。拆卸由上而下，石棉要持牌。'],
+  ['📜 法例/證書','平安卡3年，隨身帶。過期≤3個月重溫，>3個月重讀全科。唔用假證明，唔借卡。工人有權拒絕不安全工作。']
+  ];
+  var h='';
+  for(var i=0;i<items.length;i++) h+='<div class="learn"><h3>'+items[i][0]+'</h3><p>'+items[i][1]+'</p></div>';
+  document.getElementById('learnBox').innerHTML=h;
+}
+renderCats(); renderQs(); renderLearn();
+</script>
+</body>
+</html>
