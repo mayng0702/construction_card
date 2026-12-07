@@ -16,9 +16,6 @@ body{background:#E8F0FF;padding:10px;padding-bottom:20px}
 .bar div{flex:1;background:#fff;border-radius:12px;padding:8px 4px;text-align:center}
 .bar b{display:block;font-size:17px;color:#1A5CFF}
 .bar span{font-size:11px;color:#888}
-.tabs{display:flex;gap:6px;margin-bottom:10px}
-.tabs button{flex:1;border:0;border-radius:999px;padding:11px 3px;font-weight:800;font-size:12px;background:#fff;cursor:pointer}
-.tabs button.on{background:#FFD93D}
 .cat{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px}
 .cat button{flex:0 0 auto;border:0;background:#fff;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 .cat button.on{background:#1A5CFF;color:#fff}
@@ -39,8 +36,15 @@ body{background:#E8F0FF;padding:10px;padding-bottom:20px}
 .chip.done{opacity:.25;pointer-events:none}
 .explain{font-size:12px;color:#555;background:#FFF8E1;border-radius:10px;padding:10px;margin-top:8px;line-height:1.6;display:none}
 .explain.show{display:block}
-.pagebtn{display:flex;gap:8px;margin:10px 0}
-.pagebtn button{flex:1;border:0;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;background:#fff}
+/* 下一頁大掣 */
+.pagenav{position:sticky;bottom:10px;z-index:10;display:flex;gap:8px;background:rgba(255,255,255,.95);border-radius:16px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);margin:12px 0}
+.pagenav button{flex:1;border:0;border-radius:999px;padding:14px 6px;font-weight:800;font-size:15px;cursor:pointer}
+.pagenav .prev{background:#EEE}
+.pagenav .next{background:#1A5CFF;color:#fff}
+.pagenav .next:disabled,.pagenav .prev:disabled{opacity:.35}
+.pagenav .pageinfo{flex:0 0 78px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#FFD93D;border-radius:999px}
+.pagebtn{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;justify-content:center}
+.pagebtn button{border:0;background:#fff;border-radius:999px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
 .pagebtn button.on{background:#1A5CFF;color:#fff}
 .btns{display:flex;gap:8px;margin-top:10px}
 .btns button{flex:1;border:0;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
@@ -48,27 +52,31 @@ body{background:#E8F0FF;padding:10px;padding-bottom:20px}
 .result{background:#fff;border-radius:16px;padding:16px;text-align:center;display:none}
 .result.show{display:block}
 .mini{font-size:11px;color:#999;text-align:center;margin:8px 0;line-height:1.5}
-.learn{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
-.learn h3{font-size:15px}.learn p{font-size:12px;color:#666;line-height:1.6;margin-top:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="top"><h1>🪪 平安卡 · 150題</h1><p>建造業強制性基本安全訓練 · 承建商題目範圍<br>150 題 · 答案都有粵語讀音 · Drag & Drop</p></div>
 <div class="bar"><div><span>📚 總題數</span><b>150 題</b></div><div><span>✅ 已答</span><b id="answered">0 / 150</b></div><div><span>⭐ 分數</span><b id="score">0 分</b></div></div>
-<div class="tabs"><button id="tb1" class="on" onclick="showTab(1)">🎮 練習</button><button id="tb2" onclick="showTab(2)">📚 溫習</button></div>
-<div id="tab1">
+
 <div class="cat" id="cats"></div>
-<p class="mini">👆 玩法：㩒一張答案卡 → 再㩒題目空位 / 直接拖過去<br>🔊 題目同答案㩒一下，都會用粵語讀出嚟</p>
+<p class="mini">👆 玩法：㩒答案卡 → 再㩒題目空位 / 直接拖過去<br>🔊 題目同答案㩒一下，都會用粵語讀出嚟</p>
+
 <div id="qs"></div>
+
+<!-- 下一頁按鈕：喺題目下面，固定喺底，唔使碌返上頂 -->
+<div class="pagenav">
+  <button class="prev" id="prevBtn" onclick="prevPage()">← 上一頁</button>
+  <div class="pageinfo" id="pageInfo">第 1 / 15 頁</div>
+  <button class="next" id="nextBtn" onclick="nextPage()">下一頁 →</button>
+</div>
+
 <div class="pagebtn" id="pages"></div>
 <div class="btns"><button class="reset" onclick="resetGame()">🔄 重新開始</button><button class="check" onclick="finishGame()">✅ 睇總分</button></div>
 <div class="result" id="result1"></div>
-</div>
-<div id="tab2" style="display:none"><div id="learnBox"></div></div>
+<p class="mini">💡 撳「下一頁」會自動碌返去頂，唔使自己碌。<br>去到最後一頁，個「下一頁」掣會變成「✅ 睇總分」。</p>
 </div>
 <script>
-// 格式: [題目, 正確答案, 錯1, 錯2, 類別, 題目粵語拼音, 答案粵語拼音, 解釋]
 var DATA=[
 ["急救箱應存放咩?","勞工處急救指南 + 法例物品","一般內服藥物","個人清潔用品","急救","gap1 gau3 soeng1","lou4 gung1 cyu3 gap1 gau3 zi2 naam4","只放法例物品，唔放私家藥。死亡/重傷24小時通知勞工處，>3日喪失工作能力14日內書面報告。"],
 ["死亡或重傷幾耐內要通知勞工處?","24小時內","7日內","30日內","急救","sei2 mong4","ji6 sap6 sei3 siu2 si4 noi6","死亡/重傷24小時內通知，>3日喪失工作能力14日內書面報告。"],
@@ -209,60 +217,48 @@ var DATA=[
 var curCat='全部', curPage=0, selected=null, score=0, answered={};
 function sayYue(t){ try{ window.speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang='yue-Hant-HK'; u.rate=0.8; window.speechSynthesis.speak(u); }catch(e){} }
 function catsList(){ var s={}; for(var i=0;i<DATA.length;i++) s[DATA[i][4]]=1; return ['全部'].concat(Object.keys(s)); }
-function renderCats(){
-  var cats=catsList(); var h='';
-  for(var i=0;i<cats.length;i++) h+='<button class="'+(cats[i]===curCat?'on':'')+'" onclick="setCat(\''+cats[i]+'\')">'+cats[i]+'</button>';
-  document.getElementById('cats').innerHTML=h;
-}
-function setCat(c){ curCat=c; curPage=0; renderCats(); renderQs(); }
+function renderCats(){ var cats=catsList(); var h=''; for(var i=0;i<cats.length;i++) h+='<button class="'+(cats[i]===curCat?'on':'')+'" onclick="setCat(\''+cats[i]+'\')">'+cats[i]+'</button>'; document.getElementById('cats').innerHTML=h; }
+function setCat(c){ curCat=c; curPage=0; renderCats(); renderQs(); updateNav(); }
 function filtered(){ if(curCat==='全部') return DATA; var r=[]; for(var i=0;i<DATA.length;i++) if(DATA[i][4]===curCat) r.push(DATA[i]); return r; }
+function totalPages(){ return Math.ceil(filtered().length/10); }
 function renderQs(){
-  var list=filtered();
-  var totalPages=Math.ceil(list.length/10);
-  var start=curPage*10, end=Math.min(start+10,list.length);
-  var h='';
+  var list=filtered(); var start=curPage*10, end=Math.min(start+10,list.length); var h='';
   for(var i=start;i<end;i++){
     var q=list[i]; var idx=DATA.indexOf(q);
-    var opts=[q[1],q[2],q[3]];
-    var shuffled=opts.slice();
+    var opts=[q[1],q[2],q[3]]; var shuffled=opts.slice();
     for(var s=shuffled.length-1;s>0;s--){ var j=Math.floor(Math.random()*(s+1)); var t=shuffled[s]; shuffled[s]=shuffled[j]; shuffled[j]=t; }
-    h+='<div class="qbox"><div class="qhead"><div class="num">'+(idx+1)+'</div><div class="qt"><b onclick="sayYue(\''+q[0].replace(/'/g,"\\'")+'\')">'+q[0]+' 🔊</b><p>['+q[4]+'] · '+q[5]+' · 㩒題目聽粵語</p></div></div>';
-    h+='<div class="slot" id="slot-'+idx+'" onclick="tapSlot('+idx+')">👆 拉 / 㩒答案卡嚟呢度</div>';
-    h+='<div class="pool">';
-    for(var k=0;k<shuffled.length;k++){
-      var isRight=shuffled[k]===q[1];
-      var aJyut=isRight?q[6]:'';
-      h+='<button class="chip" data-q="'+idx+'" data-right="'+(isRight?'1':'0')+'" onclick="tapChip(this)"><b>'+shuffled[k]+'</b><span>㩒我 → 再㩒空位</span>'+(isRight?'<small>🔊 '+aJyut+'</small>':'<small>🔊 㩒我聽粵語</small>')+'</button>';
-    }
+    h+='<div class="qbox"><div class="qhead"><div class="num">'+(idx+1)+'</div><div class="qt"><b onclick="sayYue(\''+q[0].replace(/'/g,"\\'")+'\')">'+q[0]+' 🔊</b><p>['+q[4]+'] · '+q[5]+'</p></div></div>';
+    h+='<div class="slot" id="slot-'+idx+'" onclick="tapSlot('+idx+')">👆 拉 / 㩒答案卡嚟呢度</div><div class="pool">';
+    for(var k=0;k<shuffled.length;k++){ var isRight=shuffled[k]===q[1]; h+='<button class="chip" data-q="'+idx+'" data-right="'+(isRight?'1':'0')+'" onclick="tapChip(this)"><b>'+shuffled[k]+'</b><span>㩒我 → 再㩒空位</span>'+(isRight?'<small>🔊 '+q[6]+'</small>':'<small>🔊 㩒我聽粵語</small>')+'</button>'; }
     h+='</div><div class="explain" id="exp-'+idx+'"><b>💡 解釋：</b>'+q[7]+'</div></div>';
   }
   document.getElementById('qs').innerHTML=h;
-  var ph='';
-  for(var p=0;p<totalPages;p++) ph+='<button class="'+(p===curPage?'on':'')+'" onclick="goPage('+p+')">第 '+(p+1)+' 頁</button>';
+  var ph=''; for(var p=0;p<totalPages();p++) ph+='<button class="'+(p===curPage?'on':'')+'" onclick="goPage('+p+')">第 '+(p+1)+' 頁</button>';
   document.getElementById('pages').innerHTML=ph;
+  updateNav();
 }
-function goPage(p){ curPage=p; renderQs(); window.scrollTo(0,0); }
-function tapChip(el){
-  if(el.className.indexOf('done')>=0) return;
-  selected=el;
-  var chips=document.querySelectorAll('.chip');
-  for(var i=0;i<chips.length;i++) chips[i].className=chips[i].className.replace(' sel','');
-  el.className+=' sel';
-  // 㩒答案卡都會讀粵語答案
-  var q=DATA[parseInt(el.getAttribute('data-q'))];
-  if(el.getAttribute('data-right')==='1') sayYue(q[1]); else sayYue(el.querySelector('b').textContent);
+function updateNav(){
+  var tp=totalPages();
+  document.getElementById('pageInfo').textContent='第 '+(curPage+1)+' / '+tp+' 頁';
+  document.getElementById('prevBtn').disabled=(curPage===0);
+  var nb=document.getElementById('nextBtn');
+  if(curPage>=tp-1){ nb.textContent='✅ 睇總分'; } else { nb.textContent='下一頁 →'; }
 }
+function goPage(p){ curPage=p; renderQs(); window.scrollTo({top:0,behavior:'smooth'}); }
+function nextPage(){
+  if(curPage>=totalPages()-1){ finishGame(); return; }
+  curPage++; renderQs(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function prevPage(){ if(curPage>0){ curPage--; renderQs(); window.scrollTo({top:0,behavior:'smooth'}); } }
+function tapChip(el){ if(el.className.indexOf('done')>=0) return; selected=el; var chips=document.querySelectorAll('.chip'); for(var i=0;i<chips.length;i++) chips[i].className=chips[i].className.replace(' sel',''); el.className+=' sel'; var q=DATA[parseInt(el.getAttribute('data-q'))]; if(el.getAttribute('data-right')==='1') sayYue(q[1]); else sayYue(el.querySelector('b').textContent); }
 function tapSlot(idx){ if(!selected) return; placeChip(selected,idx); }
 function placeChip(chip,idx){
-  var slot=document.getElementById('slot-'+idx);
-  if(slot.className.indexOf('ok')>=0) return;
-  var isRight=chip.getAttribute('data-right')==='1';
-  var q=DATA[idx];
+  var slot=document.getElementById('slot-'+idx); if(slot.className.indexOf('ok')>=0) return;
+  var isRight=chip.getAttribute('data-right')==='1'; var q=DATA[idx];
   if(isRight){
-    slot.innerHTML=chip.querySelector('b').textContent+'<small>✅ 啱晒！['+q[6]+'] · 㩒我再聽一次</small>';
+    slot.innerHTML=chip.querySelector('b').textContent+'<small>✅ 啱晒！['+q[6]+'] · 㩒我再聽</small>';
     slot.onclick=function(){ sayYue(q[1]); };
-    slot.className='slot ok';
-    chip.className+=' done';
+    slot.className='slot ok'; chip.className+=' done';
     if(!answered[idx]){ score+=1; answered[idx]=1; }
     document.getElementById('score').textContent=score+' 分';
     document.getElementById('answered').textContent=Object.keys(answered).length+' / 150';
@@ -277,33 +273,10 @@ function resetGame(){ score=0; answered={}; selected=null; curPage=0; document.g
 function finishGame(){
   var r=document.getElementById('result1'); var total=Object.keys(answered).length;
   r.className='result show';
-  r.innerHTML='<div style="font-size:48px">🏆</div><h2>你答啱咗 '+total+' / 150 題</h2><p style="font-size:13px;color:#666;margin-top:6px">練習分數：'+total+' 分（練習模式每題 1 分，考試模式每題 5 分）<br>要合格要識晒 60% 以上，即係 90 題以上。<br>錯嘅題目碌返上去睇解釋，記住粵語讀音！</p><button onclick="resetGame()" style="margin-top:10px;border:0;background:#1A5CFF;color:#fff;border-radius:999px;padding:11px 20px;font-weight:800">再嚟過</button>';
-  window.scrollTo(0,0);
+  r.innerHTML='<div style="font-size:48px">🏆</div><h2>你答啱咗 '+total+' / 150 題</h2><p style="font-size:13px;color:#666;margin-top:6px">要合格要識晒 60% 以上，即係 90 題以上。<br>錯嘅題目碌返上去睇解釋，記住粵語讀音！</p><button onclick="resetGame()" style="margin-top:10px;border:0;background:#1A5CFF;color:#fff;border-radius:999px;padding:11px 20px;font-weight:800">再嚟過</button>';
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-function showTab(n){
-  document.getElementById('tab1').style.display=(n===1?'block':'none');
-  document.getElementById('tab2').style.display=(n===2?'block':'none');
-  document.getElementById('tb1').className=(n===1?'on':'');
-  document.getElementById('tb2').className=(n===2?'on':'');
-  if(n===2) renderLearn();
-}
-function renderLearn(){
-  var items=[
-  ['🧤 PPE','安全帽唔可以用膠水痴。安全帶扣穩固點。護眼罩、防塵口罩、安全鞋、反光衣、耳塞每日檢查。'],
-  ['🚑 急救','死亡/重傷24小時通知，>3日喪失工作能力14日內書面報告。急救箱只放法例物品。'],
-  ['🕳️ 密閉空間','許可證+評估+空氣測試（氧氣/毒氣/易燃氣體）+通風+有人睇住。唔好自己入去救人。'],
-  ['⚡ 電力','切斷+上鎖+掛牌。電線唔外露、唔踩、唔掂水。落雨唔燒焊。電火唔用水滅。'],
-  ['🏗️ 高空/棚架','>2米穩固工作台。梯只供上下，伸出1米，斜度1:4。升降台唔超載唔改裝。'],
-  ['🌡️ 中暑','水+休息+遮蔭。頭暈大汗攰口渴=中暑初期。8號風/紅雨/黑雨停戶外。'],
-  ['🔥 防火/化學品','氧氣綠，乙炔啡紅，直立分開。英泥鉻鹽會敏感。化學品唔掂唔聞。'],
-  ['🏗️ 起重/挖掘/拆卸','吊運下面唔企人。挖掘前查地下管道，深坑要支撐。拆卸由上而下，石棉要持牌。'],
-  ['📜 法例/證書','平安卡3年，隨身帶。過期≤3個月重溫，>3個月重讀全科。唔用假證明，唔借卡。工人有權拒絕不安全工作。']
-  ];
-  var h='';
-  for(var i=0;i<items.length;i++) h+='<div class="learn"><h3>'+items[i][0]+'</h3><p>'+items[i][1]+'</p></div>';
-  document.getElementById('learnBox').innerHTML=h;
-}
-renderCats(); renderQs(); renderLearn();
+renderCats(); renderQs();
 </script>
 </body>
 </html>
